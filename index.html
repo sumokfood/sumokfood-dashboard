@@ -362,6 +362,11 @@
     border:1px solid var(--line); border-radius:3px; padding:7px 10px; font-size:12.5px; font-family:inherit;
   }
   .print-panel .pf-row input[type=text]{flex:1; min-width:120px;}
+  .today-print-box{background:#fff; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:4px; padding:12px 14px; margin-bottom:14px;}
+  .today-print-btn{width:100%; font-size:15px; padding:12px 14px; font-weight:800;}
+  .today-print-info{font-size:12.5px; color:var(--ink-2); margin-top:8px; line-height:1.5; word-break:keep-all;}
+  .today-print-info.warn{color:#A9570C; font-weight:700;}
+  @media (max-width:620px){ .print-panel{min-width:0; flex:1 1 100%; padding:16px 14px;} }
 
   .a4-sheet{
     background:#fff; border:1px solid var(--line); box-shadow:0 4px 16px rgba(0,0,0,0.08);
@@ -1918,6 +1923,10 @@
       <div class="print-tools">
         <div class="print-panel">
           <h3>🖨️ 당일 식단표</h3>
+          <div class="today-print-box">
+            <button type="button" class="load-btn today-print-btn" id="todayPrintBtn">🖨️ 오늘 식단 바로 인쇄</button>
+            <div class="today-print-info" id="todayPrintInfo"></div>
+          </div>
           <div class="pf-row"><label>시트</label><select id="dayPrintSheet"></select></div>
           <div class="pf-row"><label>날짜</label><input type="date" id="dayPrintDate"></div>
           <div class="print-preview-actions">
@@ -2058,7 +2067,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
    'recipeImportBtn','recipeImportStatus',
    'changeLogCount','changeLogTable','calendarSheetSelect','calGrid',
    'calendarImportBtn','calendarImportStatus',
-   'dayPrintSheet','dayPrintDate','dayPrintBtn','dayPreviewBtn',
+   'dayPrintSheet','dayPrintDate','dayPrintBtn','dayPreviewBtn','todayPrintBtn','todayPrintInfo',
    'threePrintSheet','threePrintDate','threePrintBtn','threePreviewBtn',
    'lunchboxPrintDate','lunchboxRice','lunchboxSoup','lunchboxMain',
    'lunchboxSide1','lunchboxSide2','lunchboxSide3','lunchboxSide4','lunchboxSide5','lunchboxSide6',
@@ -5004,15 +5013,73 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   if(els.invLogImportBtn) els.invLogImportBtn.addEventListener('click', importInventoryLogFromExcel);
 
   /* ---------------- Print tab ---------------- */
-  function renderPrintTab(){
-    const opts = DATA.calendarSheets.map((s,i)=>`<option value="${i}">[${escapeHtml(s.sheetType)}] ${escapeHtml(s.name)}</option>`).join('');
-    els.dayPrintSheet.innerHTML = opts;
-    els.threePrintSheet.innerHTML = opts;
+  // 인쇄 탭 날짜는 "직원이 직접 바꾸지 않았다면 항상 오늘"이 기본값이다.
+  // 예전에는 첫 번째 시트에 오늘이 없으면 그 시트의 첫날(예: 지난달 1일)이 들어가
+  // 매장에서 날짜를 매번 다시 골라야 했다. 이제는 오늘 식단이 있는 시트(매장용 우선)를
+  // 자동으로 고르고, 탭을 열 때마다 오늘로 되돌린다.
+  let printUserPicked = false;   // 직원이 날짜/시트를 직접 바꿨으면 실시간 갱신 때 덮어쓰지 않음
+  let printHandlersBound = false;
 
-    // 도시락 식단표는 캘린더 시트 데이터와 무관한 수동 입력 폼이라, 식단표 시트가
-    // 하나도 없는 파일이어도(아래 early return과 무관하게) 항상 쓸 수 있어야 한다.
-    if(els.lunchboxPrintDate) els.lunchboxPrintDate.value = toInputDate(new Date());
-    if(els.lunchboxPrintBtn){ els.lunchboxPrintBtn.disabled = true; delete els.lunchboxPrintBtn.dataset.ready; }
+  // 그 날짜 식단이 들어 있는 시트 번호. 원하는 종류(매장용/급식용) 우선, 없으면 아무 시트나.
+  function findSheetIdxForDate(dateObj, preferType){
+    const sheets = DATA.calendarSheets;
+    const has = s => s.rows.some(r => sameDay(r.dateObj, dateObj));
+    let i = preferType ? sheets.findIndex(s => s.sheetType === preferType && has(s)) : -1;
+    if(i === -1) i = sheets.findIndex(has);
+    return i;
+  }
+
+  function invalidatePrintBtn(btn){ if(btn){ btn.disabled = true; delete btn.dataset.ready; } }
+
+  function updateTodayPrintInfo(){
+    if(!els.todayPrintInfo) return;
+    const today = new Date();
+    const i = DATA.calendarSheets.length ? findSheetIdxForDate(today, '매장용') : -1;
+    if(i === -1){
+      els.todayPrintInfo.className = 'today-print-info warn';
+      els.todayPrintInfo.textContent = `오늘(${fmtKoreanDate(today)}) 식단이 월간 식단 캘린더에 아직 없습니다.`;
+      if(els.todayPrintBtn) els.todayPrintBtn.disabled = true;
+    } else {
+      const s = DATA.calendarSheets[i];
+      els.todayPrintInfo.className = 'today-print-info';
+      els.todayPrintInfo.textContent = `오늘 ${fmtKoreanDate(today)} · [${s.sheetType}] ${s.name}`;
+      if(els.todayPrintBtn) els.todayPrintBtn.disabled = false;
+    }
+  }
+
+  // 날짜 칸을 오늘로, 시트는 오늘 식단이 있는 시트(매장용 우선)로 맞춘다.
+  function setPrintDatesToToday(){
+    const today = new Date();
+    const t = toInputDate(today);
+    if(els.lunchboxPrintDate && els.lunchboxPrintDate.value !== t){ els.lunchboxPrintDate.value = t; invalidatePrintBtn(els.lunchboxPrintBtn); }
+    if(DATA.calendarSheets.length){
+      const i = findSheetIdxForDate(today, '매장용');
+      const changed = els.dayPrintDate.value !== t || els.threePrintDate.value !== t ||
+        (i !== -1 && (els.dayPrintSheet.value !== String(i) || els.threePrintSheet.value !== String(i)));
+      els.dayPrintDate.value = t;
+      els.threePrintDate.value = t;
+      if(i !== -1){ els.dayPrintSheet.value = String(i); els.threePrintSheet.value = String(i); }
+      if(changed){ invalidatePrintBtn(els.dayPrintBtn); invalidatePrintBtn(els.threePrintBtn); }
+    }
+    updateTodayPrintInfo();
+  }
+
+  // 고른 시트에 그 날짜가 없으면, 같은 종류(없으면 아무) 시트 중 그 날짜가 있는 곳으로 자동 전환.
+  function resolvePrintSheet(selectEl, dateVal){
+    let sheet = DATA.calendarSheets[+selectEl.value];
+    if(sheet && sheet.rows.some(r => sameDay(r.dateObj, dateVal))) return sheet;
+    const alt = findSheetIdxForDate(dateVal, sheet ? sheet.sheetType : '매장용');
+    if(alt === -1) return sheet;
+    selectEl.value = String(alt);
+    sheet = DATA.calendarSheets[alt];
+    toast(`그 날짜 식단이 있는 [${sheet.sheetType}] ${sheet.name} 시트로 바꿨습니다.`);
+    return sheet;
+  }
+
+  function bindPrintHandlersOnce(){
+    if(printHandlersBound) return;
+    printHandlersBound = true;
+
     if(els.lunchboxPreviewBtn) els.lunchboxPreviewBtn.onclick = ()=>{
       buildLunchboxPrint();
       els.lunchboxPrintBtn.disabled = false;
@@ -5022,26 +5089,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if(els.lunchboxPrintBtn) els.lunchboxPrintBtn.onclick = ()=>{ if(els.lunchboxPrintBtn.dataset.ready === '1') window.print(); };
     [els.lunchboxPrintDate, els.lunchboxRice, els.lunchboxSoup, els.lunchboxMain,
      els.lunchboxSide1, els.lunchboxSide2, els.lunchboxSide3, els.lunchboxSide4, els.lunchboxSide5, els.lunchboxSide6]
-      .forEach(el => { if(el) el.addEventListener('input', ()=>{ els.lunchboxPrintBtn.disabled = true; delete els.lunchboxPrintBtn.dataset.ready; }); });
-
-    if(DATA.calendarSheets.length === 0){
-      els.printPreviewWrap.innerHTML = '<p style="color:var(--muted); padding:10px 0;">등록된 식단표가 없어 인쇄할 내용이 없습니다. 월간 식단 캘린더 탭에서 먼저 식단표를 가져와 주세요.</p>';
-      return;
-    }
-
-    const firstSheet = DATA.calendarSheets[0];
-    const todayInData = firstSheet.rows.find(r => r.dateObj.toDateString() === new Date().toDateString());
-    const defaultDate = (todayInData || firstSheet.rows[0]).dateObj;
-    els.dayPrintDate.value = toInputDate(defaultDate);
-    els.threePrintDate.value = toInputDate(defaultDate);
-    els.dayPrintBtn.disabled = true; delete els.dayPrintBtn.dataset.ready;
-    els.threePrintBtn.disabled = true; delete els.threePrintBtn.dataset.ready;
+      .forEach(el => { if(el) el.addEventListener('input', ()=> invalidatePrintBtn(els.lunchboxPrintBtn)); });
+    if(els.lunchboxPrintDate) els.lunchboxPrintDate.addEventListener('change', ()=>{ printUserPicked = true; });
 
     els.dayPreviewBtn.onclick = ()=>{
-      const sheet = DATA.calendarSheets[+els.dayPrintSheet.value];
+      if(!DATA.calendarSheets.length){ toast('등록된 식단표가 없습니다.', true); return; }
       const dateVal = new Date(els.dayPrintDate.value + 'T00:00:00');
-      const row = sheet.rows.find(r => sameDay(r.dateObj, dateVal));
-      if(!row){ toast('해당 날짜의 식단을 찾을 수 없습니다.', true); els.dayPrintBtn.disabled = true; return; }
+      const sheet = resolvePrintSheet(els.dayPrintSheet, dateVal);
+      const row = sheet && sheet.rows.find(r => sameDay(r.dateObj, dateVal));
+      if(!row){ toast('해당 날짜의 식단을 찾을 수 없습니다.', true); invalidatePrintBtn(els.dayPrintBtn); return; }
       buildDayPrint(row);
       els.dayPrintBtn.disabled = false;
       els.dayPrintBtn.dataset.ready = '1';
@@ -5049,13 +5105,30 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     };
     els.dayPrintBtn.onclick = ()=>{ if(els.dayPrintBtn.dataset.ready === '1') window.print(); };
 
+    // 매장용: 버튼 한 번으로 오늘 날짜 식단을 바로 인쇄 (날짜·시트를 고를 필요 없음)
+    if(els.todayPrintBtn) els.todayPrintBtn.onclick = ()=>{
+      printUserPicked = false;
+      setPrintDatesToToday();
+      const today = new Date();
+      const i = findSheetIdxForDate(today, '매장용');
+      if(i === -1){ toast('오늘 식단이 월간 식단 캘린더에 없습니다. 식단을 먼저 넣어주세요.', true); return; }
+      const row = DATA.calendarSheets[i].rows.find(r => sameDay(r.dateObj, today));
+      buildDayPrint(row);
+      els.dayPrintBtn.disabled = false;
+      els.dayPrintBtn.dataset.ready = '1';
+      els.printPreviewWrap.scrollIntoView({behavior:'smooth', block:'start'});
+      // 미리보기가 그려진 다음 인쇄 창을 연다
+      requestAnimationFrame(()=> setTimeout(()=> window.print(), 150));
+    };
+
     els.threePreviewBtn.onclick = ()=>{
-      const sheet = DATA.calendarSheets[+els.threePrintSheet.value];
+      if(!DATA.calendarSheets.length){ toast('등록된 식단표가 없습니다.', true); return; }
       const dateVal = new Date(els.threePrintDate.value + 'T00:00:00');
-      const idx = sheet.rows.findIndex(r => sameDay(r.dateObj, dateVal));
-      if(idx === -1){ toast('해당 날짜의 식단을 찾을 수 없습니다.', true); els.threePrintBtn.disabled = true; return; }
+      const sheet = resolvePrintSheet(els.threePrintSheet, dateVal);
+      const idx = sheet ? sheet.rows.findIndex(r => sameDay(r.dateObj, dateVal)) : -1;
+      if(idx === -1){ toast('해당 날짜의 식단을 찾을 수 없습니다.', true); invalidatePrintBtn(els.threePrintBtn); return; }
       const threeRows = sheet.rows.slice(idx, idx+3);
-      if(threeRows.length === 0){ toast('출력할 데이터가 부족합니다.', true); els.threePrintBtn.disabled = true; return; }
+      if(threeRows.length === 0){ toast('출력할 데이터가 부족합니다.', true); invalidatePrintBtn(els.threePrintBtn); return; }
       buildThreeDayPrint(threeRows);
       els.threePrintBtn.disabled = false;
       els.threePrintBtn.dataset.ready = '1';
@@ -5063,9 +5136,44 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     };
     els.threePrintBtn.onclick = ()=>{ if(els.threePrintBtn.dataset.ready === '1') window.print(); };
 
-    // invalidate stale preview if the user changes selection without re-previewing
-    [els.dayPrintSheet, els.dayPrintDate].forEach(el => el.addEventListener('change', ()=>{ els.dayPrintBtn.disabled = true; delete els.dayPrintBtn.dataset.ready; }));
-    [els.threePrintSheet, els.threePrintDate].forEach(el => el.addEventListener('change', ()=>{ els.threePrintBtn.disabled = true; delete els.threePrintBtn.dataset.ready; }));
+    // 직원이 직접 고르면 그 선택을 존중하고, 미리보기는 다시 하도록 인쇄 버튼을 잠근다
+    [els.dayPrintSheet, els.dayPrintDate].forEach(el => el.addEventListener('change', ()=>{ printUserPicked = true; invalidatePrintBtn(els.dayPrintBtn); }));
+    [els.threePrintSheet, els.threePrintDate].forEach(el => el.addEventListener('change', ()=>{ printUserPicked = true; invalidatePrintBtn(els.threePrintBtn); }));
+
+    // 탭을 열 때마다 오늘 날짜로 되돌림 (어제 열어둔 앱을 오늘 다시 써도 오늘로)
+    const printTabBtn = document.querySelector('.tab-btn[data-tab="tab-print"]');
+    if(printTabBtn) printTabBtn.addEventListener('click', ()=>{ printUserPicked = false; setPrintDatesToToday(); });
+    // 앱을 켜둔 채 날짜가 바뀐 경우: 다시 화면에 돌아오면 오늘로 맞춤 (직접 고른 경우 제외)
+    document.addEventListener('visibilitychange', ()=>{
+      if(document.visibilityState === 'visible' && !printUserPicked) setPrintDatesToToday();
+    });
+  }
+
+  function renderPrintTab(){
+    bindPrintHandlersOnce();
+    // 실시간 갱신으로 목록을 다시 그려도 직원이 고른 시트는 유지
+    const prevDay = els.dayPrintSheet.value, prevThree = els.threePrintSheet.value;
+    const opts = DATA.calendarSheets.map((s,i)=>`<option value="${i}">[${escapeHtml(s.sheetType)}] ${escapeHtml(s.name)}</option>`).join('');
+    els.dayPrintSheet.innerHTML = opts;
+    els.threePrintSheet.innerHTML = opts;
+
+    if(DATA.calendarSheets.length === 0){
+      els.printPreviewWrap.innerHTML = '<p style="color:var(--muted); padding:10px 0;">등록된 식단표가 없어 인쇄할 내용이 없습니다. 월간 식단 캘린더 탭에서 먼저 식단표를 가져와 주세요.</p>';
+      // 도시락 식단표(직접 입력)는 시트가 없어도 쓸 수 있으니 날짜만 오늘로
+      if(!printUserPicked && els.lunchboxPrintDate) els.lunchboxPrintDate.value = toInputDate(new Date());
+      updateTodayPrintInfo();
+      return;
+    }
+
+    // 식단 내용이 바뀌었을 수 있으니 이전 미리보기로는 인쇄하지 않게 (오늘 바로 인쇄 버튼은 매번 새로 그림)
+    invalidatePrintBtn(els.dayPrintBtn); invalidatePrintBtn(els.threePrintBtn);
+    if(printUserPicked){
+      if(prevDay !== '' && +prevDay < DATA.calendarSheets.length) els.dayPrintSheet.value = prevDay;
+      if(prevThree !== '' && +prevThree < DATA.calendarSheets.length) els.threePrintSheet.value = prevThree;
+      updateTodayPrintInfo();
+    } else {
+      setPrintDatesToToday();
+    }
   }
 
   function toInputDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
