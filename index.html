@@ -897,6 +897,87 @@
     .print-panel .pf-row input[type=text]{min-width:0;}
   }
 
+  /* ---- 레시피북 화면 ---- */
+  .rb-source{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;}
+  .rb-source button{border:1px solid var(--line); background:var(--paper-2); color:var(--ink-2); border-radius:20px; padding:8px 15px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;}
+  .rb-source button.active{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .rb-source button span{margin-left:5px; font-weight:400; opacity:.8;}
+  .rb-book{background:var(--paper-2); border:1px solid var(--line); border-top:4px solid var(--ink); padding:8px 26px 28px;}
+  .rb-chapter h3{margin:24px 0 4px; padding-bottom:7px; border-bottom:2px solid var(--gold); color:var(--ink); font-size:17px; font-weight:800;}
+  .rb-chapter h3 small{margin-left:8px; font-size:12px; font-weight:400; color:var(--muted);}
+  .rb-index{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,270px),1fr)); column-gap:34px;}
+  .rb-row{display:flex; align-items:baseline; gap:8px; width:100%; min-width:0; padding:10px 2px; border:0; background:none; font:inherit; text-align:left; cursor:pointer; color:var(--text);}
+  .rb-row i{flex:1 1 12px; border-bottom:1px dotted #BFB595; transform:translateY(-3px);}
+  .rb-name{font-size:14.5px; font-weight:700; min-width:0; overflow-wrap:anywhere;}
+  .rb-por{font-size:12px; color:var(--muted); flex-shrink:0; max-width:40%;}
+  .rb-row:hover .rb-name{color:var(--gold-2); text-decoration:underline; text-underline-offset:3px;}
+  .rb-row:focus-visible, .rb-source button:focus-visible, .dish-link:focus-visible, .rb-x:focus-visible, .rb-mini:focus-visible{outline:2px solid var(--gold-2); outline-offset:2px;}
+  .rb-manage{margin-top:22px; border-top:1px solid var(--line); padding-top:12px;}
+  .rb-manage > summary, .rb-cost > summary{cursor:pointer; font-size:13.5px; font-weight:700; color:var(--ink-2); padding:6px 0;}
+  #rbModal{z-index:110;}
+  .rb-box{background:var(--paper-2); width:100%; max-width:880px; max-height:88vh; overflow-y:auto; position:relative; border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .rb-x{position:absolute; top:14px; right:14px; z-index:3; width:40px; height:40px; border:0; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:24px; line-height:1; cursor:pointer;}
+  .rb-head{background:var(--ink); border-bottom:4px solid var(--gold); padding:22px 70px 18px 30px;}
+  .rb-kicker{color:var(--gold-soft); font-size:12.5px; font-weight:700;}
+  .rb-head h3{margin:4px 0 0; color:#fff; font-size:25px; font-weight:800; line-height:1.3; overflow-wrap:anywhere;}
+  .rb-page{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:30px; padding:20px 30px 8px;}
+  .rb-sec{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; min-height:40px; margin-bottom:8px;}
+  .rb-sec h4{margin:0; font-size:16px; font-weight:800; color:var(--ink);}
+  .rb-serv{font-size:13px; color:var(--ink-2); font-weight:700;}
+  .rb-serv input{width:76px; max-width:30vw; padding:7px 8px; border:1px solid var(--gold-2); border-radius:4px; font:inherit; text-align:right; background:#fff; color:var(--ink);}
+  .rb-table{width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.5;}
+  .rb-table th, .rb-table td{padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere;}
+  .rb-table thead th{background:var(--ink); color:#fff; font-weight:700;}
+  .rb-table thead th:not(:first-child), .rb-amt{text-align:right !important; font-variant-numeric:tabular-nums;}
+  .rb-part th{background:var(--tabbg); color:var(--ink); font-weight:800;}
+  .rb-gt th{color:var(--gold-2); font-weight:800; padding-top:10px;}
+  .rb-scaled{font-weight:800; color:var(--ink);}
+  .rb-memo td{color:var(--muted); font-size:12.5px;}
+  .rb-lead{margin:0 0 8px; font-size:13px; color:var(--muted); line-height:1.6; overflow-wrap:anywhere;}
+  .rb-hint{font-size:12px; color:var(--muted); margin:8px 0 0; line-height:1.5;}
+  .rb-steps{list-style:none; counter-reset:rb; margin:0; padding:0;}
+  .rb-steps li{counter-increment:rb; display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14.5px; line-height:1.65;}
+  .rb-steps li::before{content:counter(rb); flex:0 0 26px; height:26px; line-height:26px; border-radius:50%; background:var(--ink); color:#fff; font-size:13px; font-weight:800; text-align:center;}
+  .rb-steps li span{min-width:0; overflow-wrap:anywhere; white-space:pre-line;}
+  .rb-point{display:flex; gap:14px; margin:14px 30px 0; padding:13px 16px; background:#F7EFDB; font-size:13.5px; line-height:1.65;}
+  .rb-point b{color:var(--stamp); flex-shrink:0;}
+  .rb-point div{min-width:0; overflow-wrap:anywhere;}
+  .rb-point p{margin:0;}
+  .rb-note{margin:12px 30px 0; font-size:12px; color:var(--muted); line-height:1.6; overflow-wrap:anywhere;}
+  .rb-same{margin:14px 30px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; color:var(--ink-2);}
+  .rb-cost{margin:14px 30px 0; border-top:1px solid var(--line); padding-top:6px;}
+  .rb-foot{display:flex; gap:8px; padding:16px 30px 22px;}
+  .rb-foot #recipeEditBtn{margin-left:auto;}
+  .rb-foot button:disabled{opacity:.4; cursor:default;}
+  .rb-empty{color:var(--muted); font-size:13.5px; padding:10px 0;}
+  .dish-link{border:0; background:none; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; text-decoration:underline dotted var(--gold-2); text-underline-offset:4px; overflow-wrap:anywhere;}
+  .dish-link:hover{color:var(--gold-2);}
+  .cal-list-hint{margin:0 0 10px; font-size:12.5px; color:var(--muted);}
+  .rb-mini{border:1px solid var(--gold); background:var(--paper-2); color:var(--ink-2); border-radius:12px; padding:3px 10px; font:inherit; font-size:11.5px; font-weight:700; cursor:pointer;}
+  .rb-mini[hidden]{display:none;}
+  .mf-label .rb-mini{margin-left:8px;}
+  @media (max-width:760px){ .rb-page{grid-template-columns:minmax(0,1fr); gap:20px;} }
+  @media (max-width:620px){
+    .cost-calc{padding-left:12px; padding-right:12px;}
+    .cost-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; padding-bottom:10px; border-bottom:1px solid var(--line);}
+    .cost-row > *{min-width:0; max-width:100%; overflow-wrap:anywhere;}
+    .cost-row > :first-child{grid-column:1 / 3; grid-row:1;}
+    .cost-row .cr-remove{grid-column:3; grid-row:1; min-width:40px; min-height:40px;}
+    .cost-row .cc-qty{grid-column:1; grid-row:2;}
+    .cost-row .cc-price{grid-column:2 / 4; grid-row:2;}
+    .cost-row .cr-subtotal{grid-column:1 / 4; grid-row:3;}
+    .cost-row:has(.cr-subtotal) input{width:100%; box-sizing:border-box;}
+    .rb-book{padding:2px 14px 20px;}
+    .rb-row{padding:13px 0;}
+    .rb-box{max-width:none; max-height:none; height:100%; border-radius:0;}
+    .rb-head{padding:calc(16px + env(safe-area-inset-top, 0px)) 62px 14px 16px;}
+    .rb-x{position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); right:10px; background:var(--ink-2);}
+    .rb-page{padding:14px 16px 4px;}
+    .rb-point, .rb-note, .rb-same, .rb-cost{margin-left:16px; margin-right:16px;}
+    .rb-foot{position:sticky; bottom:0; background:var(--paper-2); border-top:1px solid var(--line); margin-top:14px; padding:10px 16px calc(12px + env(safe-area-inset-bottom, 0px));}
+    .rb-foot button{flex:1 1 0; min-width:0; padding:13px 6px;}
+    .rb-mini{padding:7px 12px;}
+  }
 </style>
 </head>
 <body>
@@ -1489,29 +1570,35 @@
 
     <!-- ===================== 식단: 레시피 라이브러리 + 원가계산 ===================== -->
     <div class="tab-panel" id="tab-recipe">
-      <div class="section-title"><h2>레시피 라이브러리</h2><span class="sub" id="recipeCountLabel"></span></div>
-      <div class="note-box" style="max-width:none; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-        <span style="flex:1; min-width:220px;">ℹ️ 레시피도 이제 실시간 클라우드에 저장됩니다. 엑셀 파일을 먼저 연 다음, 예전 레시피 목록을 한 번만 가져오세요.</span>
-        <button class="load-btn secondary" id="recipeImportBtn">📥 엑셀의 예전 레시피 가져오기</button>
-        <button class="load-btn secondary" id="quickRecipeImportBtn">📥 뚝딱레시피 모음 추가</button>
-      </div>
-      <div class="save-status" id="recipeImportStatus" style="margin-bottom:10px;"></div>
+      <div class="section-title"><h2>레시피북</h2><span class="sub" id="recipeCountLabel"></span></div>
       <div class="recipe-toolbar">
-        <input type="text" id="recipeSearch" placeholder="메뉴명 검색...">
-        <select id="recipeCatFilter"><option value="">전체 분류</option></select>
+        <input type="text" id="recipeSearch" placeholder="메뉴나 재료 검색" aria-label="메뉴나 재료 검색">
+        <select id="recipeCatFilter" aria-label="분류"><option value="">전체 분류</option></select>
         <button class="load-btn" id="recipeAddBtn" style="margin-left:auto;">+ 새 레시피 추가</button>
       </div>
-      <div class="recipe-list" id="recipeList"></div>
-
-      <div class="section-title" style="margin-top:34px;"><h2>수정 이력 (원본 대비 변경사항)</h2><span class="sub" id="changeLogCount"></span></div>
-      <div style="overflow-x:auto;"><table class="change-log-table" id="changeLogTable"></table></div>
-
-      <div class="section-title" style="margin-top:34px;"><h2>레시피 없는 메뉴</h2></div>
-      <div class="note-box" style="max-width:none;">
-        ℹ️ 식단표에 등장하지만 레시피 라이브러리에 아직 등록되지 않은 메뉴예요. <span id="missingRecipesCount"></span>
-        자주 나오는 메뉴부터 레시피를 알려주시면 등록해 드릴게요.
+      <div class="rb-source" id="recipeSource">
+        <button type="button" data-src="all">전체<span></span></button>
+        <button type="button" data-src="store">매장 레시피<span></span></button>
+        <button type="button" data-src="quick">뚝딱레시피<span></span></button>
       </div>
-      <div id="missingRecipesTable" style="max-height:420px; overflow-y:auto; border:1px solid var(--line); border-radius:4px;"></div>
+      <div class="rb-book" id="recipeList"></div>
+
+      <details class="rb-manage">
+        <summary>식단표에 있는데 레시피가 없는 메뉴</summary>
+        <div class="note-box" style="max-width:none;"><span id="missingRecipesCount"></span></div>
+        <div id="missingRecipesTable" style="max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:4px;"></div>
+      </details>
+      <details class="rb-manage">
+        <summary>레시피 가져오기 · 수정 이력</summary>
+        <div class="note-box" style="max-width:none; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <span style="flex:1; min-width:min(100%,220px);">엑셀에서 가져올 때는 엑셀 파일을 먼저 여세요. 이미 있는 레시피는 건너뜁니다.</span>
+          <button class="load-btn secondary" id="recipeImportBtn">📥 엑셀의 예전 레시피 가져오기</button>
+          <button class="load-btn secondary" id="quickRecipeImportBtn">📥 뚝딱레시피 모음 추가</button>
+        </div>
+        <div class="save-status" id="recipeImportStatus" style="margin-bottom:10px;"></div>
+        <div class="section-title" style="margin-top:20px;"><h2>수정 이력 (원본 대비 변경사항)</h2><span class="sub" id="changeLogCount"></span></div>
+        <div style="overflow-x:auto;"><table class="change-log-table" id="changeLogTable"></table></div>
+      </details>
     </div>
 
     <!-- ===================== 식단: 캘린더 ===================== -->
@@ -1970,6 +2057,12 @@
 
 <footer>수목Food 통합 경영 대시보드 · 이 페이지는 오프라인에서도 동작하며 외부로 데이터를 전송하지 않습니다.</footer>
 
+<div class="modal-overlay" id="rbModal" role="dialog" aria-modal="true" aria-labelledby="rbTitle">
+  <div class="rb-box">
+    <button type="button" class="rb-x" id="rbCloseBtn" aria-label="닫기">&times;</button>
+    <div id="rbBody"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="recipeModal">
   <div class="modal-box">
     <button class="modal-close" id="modalCloseBtn">&times;</button>
@@ -2956,32 +3049,49 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       els.missingRecipesTable.innerHTML = '<p style="color:var(--muted); font-size:12.5px; padding:8px 0;">식단표의 모든 메뉴에 레시피가 등록되어 있습니다.</p>';
       return;
     }
-    let html = '<table class="change-log-table"><thead><tr><th>메뉴명</th><th>식단표 등장 횟수</th></tr></thead><tbody>';
+    let html = '<table class="change-log-table"><thead><tr><th>메뉴명</th><th>식단표 등장 횟수</th><th></th></tr></thead><tbody>';
     missing.forEach(([name,cnt])=>{
-      html += `<tr><td><strong>${escapeHtml(name)}</strong></td><td>${cnt}회</td></tr>`;
+      html += `<tr><td><strong>${escapeHtml(name)}</strong></td><td>${cnt}회</td><td><button type="button" class="rb-mini" data-newdish="${escapeAttrVal(name)}">레시피 추가</button></td></tr>`;
     });
     html += '</tbody></table>';
     els.missingRecipesTable.innerHTML = html;
+    els.missingRecipesTable.querySelectorAll('[data-newdish]').forEach(b => b.addEventListener('click', () => openRecipeEditForm(null, {name: b.dataset.newdish})));
   }
 
 
+  // 레시피북 차례처럼 분류별로 묶어 보여준다. 매장 레시피가 먼저, 뚝딱레시피 모음이 뒤.
+  const RB_CAT_ORDER = ['메인','구이','볶음','볶','조림','튀김','반찬(튀김)','보쌈','쌈/찜류','국','찌개','나물','무침','반찬','밑반찬','전','김치','짠지','소스/양념장','양념장'];
+  let rbSource = 'all';
   function drawRecipeCards(){
-    const q = els.recipeSearch.value.trim().toLowerCase();
+    const q = normWs(els.recipeSearch.value).toLowerCase();
     const cat = els.recipeCatFilter.value;
-    const filtered = DATA.recipes.filter(r =>
-      (!q || r.name.toLowerCase().includes(q)) && (!cat || r.category === cat)
-    );
-    els.recipeList.innerHTML = filtered.map((r, i) => `
-      <div class="recipe-card" data-idx="${DATA.recipes.indexOf(r)}">
-        <span class="rc-cat">${escapeHtml(r.category)}</span>
-        <div class="rc-name">${escapeHtml(r.name)}</div>
-        <div class="rc-portion">1인분량: ${escapeHtml(String(r.portion))}</div>
-      </div>
-    `).join('') || '<p style="color:var(--muted); font-size:13px;">검색 결과가 없습니다.</p>';
-    els.recipeList.querySelectorAll('.recipe-card').forEach(card=>{
-      card.addEventListener('click', ()=> openRecipeModal(DATA.recipes[+card.dataset.idx]));
+    const hit = DATA.recipes.filter(r => (!cat || r.category === cat) &&
+      (!q || normWs(r.name).toLowerCase().includes(q) || normWs(r.mainIngredients).toLowerCase().includes(q)));
+    const counts = {all: hit.length, quick: hit.filter(rbIsQuick).length};
+    counts.store = counts.all - counts.quick;
+    document.querySelectorAll('#recipeSource [data-src]').forEach(b => {
+      b.classList.toggle('active', b.dataset.src === rbSource);
+      b.setAttribute('aria-pressed', b.dataset.src === rbSource);
+      b.querySelector('span').textContent = counts[b.dataset.src];
     });
+    const secs = new Map();
+    hit.filter(r => rbSource === 'all' || rbIsQuick(r) === (rbSource === 'quick')).forEach(r => {
+      const k = (rbIsQuick(r) ? 'q|' : 's|') + r.category;
+      if(!secs.has(k)) secs.set(k, {cat: r.category, quick: rbIsQuick(r), list: []});
+      secs.get(k).list.push(r);
+    });
+    const rank = s => (s.quick ? 1000 : 0) + (RB_CAT_ORDER.includes(s.cat) ? RB_CAT_ORDER.indexOf(s.cat) : 500);
+    const ordered = [...secs.values()].sort((a,b) => rank(a) - rank(b) || a.cat.localeCompare(b.cat, 'ko'));
+    ordered.forEach(s => s.list.sort((a,b) => a.name.localeCompare(b.name, 'ko')));
+    const flat = ordered.flatMap(s => s.list);
+    let n = 0;
+    els.recipeList.innerHTML = ordered.map(s => `<section class="rb-chapter">
+        <h3>${escapeHtml(s.cat)}<small>${s.list.length}</small></h3>
+        <div class="rb-index">${s.list.map(r => `<button type="button" class="rb-row" data-i="${n++}"><span class="rb-name">${escapeHtml(r.name)}</span><i></i><span class="rb-por">${escapeHtml(String(r.portion) === '-' ? '' : String(r.portion).split('(')[0].trim())}</span></button>`).join('')}</div>
+      </section>`).join('') || '<p class="rb-empty">찾는 레시피가 없습니다. 검색어나 분류를 바꿔 보세요.</p>';
+    els.recipeList.querySelectorAll('.rb-row').forEach(b => b.addEventListener('click', () => openRecipeModal(flat[+b.dataset.i], flat)));
   }
+  document.querySelectorAll('#recipeSource [data-src]').forEach(b => b.addEventListener('click', () => { rbSource = b.dataset.src; drawRecipeCards(); }));
 
   let costCalcState = { rows: [], servings: 100 };
 
@@ -3088,25 +3198,214 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     dl.innerHTML = Object.keys(FIN.itemPriceMap).sort().map(name=>`<option value="${escapeAttrVal(name)}">`).join('');
   }
 
-  function openRecipeModal(r){
+  /* RB-PURE-START : 레시피 글(한 칸에 적힌 재료·순서)을 표와 번호 목록으로 나누는 함수들 */
+  const RB_NUM = /^(?:\d{1,2}[.)](?!\d)|[①-⑳])\s*/;
+  function rbLines(t){
+    const s = String(t ?? '').replace(/_x000d_|<br\s*\/?>?/gi, '\n').replace(/\r/g, '\n');
+    return s.split('\n').map(x => x.trim()).filter(x => x && x !== '-');
+  }
+  const rbBullet = l => l.replace(/^(?:[-•*]\s*(?=[^\d\s])|[►▶┗]+[►▶]*\s*)/, '');
+  const rbIsRule = l => /^[ㅡ\-–—_=*.·\s]+$/.test(l);
+  function rbSplitItems(line){ // 쉼표로 나누되 괄호 안 쉼표와 1,000 같은 숫자는 그대로 둔다
+    const out = []; let depth = 0, cur = '';
+    for(let i=0; i<line.length; i++){
+      const ch = line[i];
+      if('([{（'.includes(ch)) depth++;
+      else if(')]}）'.includes(ch)) depth = Math.max(0, depth-1);
+      if((ch === ',' || ch === '，') && !depth && !(/\d/.test(line[i-1]||'') && /\d/.test(line[i+1]||''))){ out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.flatMap(x => x.split(/\s*\/(?:\s+|$)|\s+(?=★)|(?<=\))\s+(?=[가-힣][^,()]*\d)/)).map(x => x.trim()).filter(Boolean);
+  }
+  const RB_AMT = /^(.*?[^\d\s.,\/~½¼¾⅓⅔⅛(])\s*((?:각\s*|약\s*)*(?:\d[\d.,\/~½¼¾⅓⅔⅛]*|[½¼¾⅓⅔⅛])\s*[a-zA-Z가-힣]{0,4}(?:\s*\([^()]*\))*(?:\s*반)?|약간|적당량|조금|소량|(?:반|한)\s*(?:개|줌|컵|스푼|큰술|작은술|단|모|봉|T|t))$/;
+  function rbItem(s){
+    const paren = s.match(/^([^()\d]+)\(([^()]*\d[^()]*)\)$/); // 양배추(1/2통)
+    if(paren) return {name: paren[1].trim(), amt: paren[2].trim()};
+    const m = s.match(RB_AMT);
+    if(!m) return {name: s, amt: ''};
+    return {name: m[1].replace(/\s*[:：]$|\s+-$/, '').trim(), amt: m[2].trim()};
+  }
+  // [{title, items:[{name,amt}], memo:[]}] — 조리 순서가 재료 칸에 섞여 적힌 경우는 steps로 빼낸다
+  function rbIngredients(text, pullSteps){
+    const groups = [], steps = []; let g = null;
+    const add = title => { g = {title: title||'', items: [], memo: []}; groups.push(g); };
+    let inSteps = false;
+    rbLines(text).forEach(line => {
+      if(pullSteps && RB_NUM.test(line)) inSteps = true;
+      if(inSteps){ steps.push(line); return; }
+      if(rbIsRule(line)){ add(''); return; }
+      const hd = line.match(/^(?:#\s*|[┗►▶]+\s*)(.+)$/) || line.match(/^ㅡ(.+?)ㅡ$/);
+      if(hd){ add(hd[1].trim()); return; }
+      line = rbBullet(line);
+      if(/^(?:재료|양념|양념장|소스)\s*[:：]?$/.test(line)){ add(/^재료/.test(line) ? '' : line.replace(/\s*[:：]$/, '')); return; }
+      if(/^[ㅁ□■※★☆✅]/.test(line) && !RB_AMT.test(line)){ if(!g) add(''); g.memo.push(line.replace(/^[ㅁ□■]\s*/, '')); return; }
+      line.split(/\s*\/\s*(?=\[)/).forEach(part => {
+        const h = part.match(/^[\[<【]([^\]>】]+)[\]>】]\s*(.*)$/);
+        if(h){ add(h[1].trim()); part = h[2]; }
+        if(!part) return;
+        if(!g) add('');
+        rbSplitItems(part).forEach(x => g.items.push(rbItem(x)));
+      });
+    });
+    return {groups: groups.filter(x => x.items.length || x.memo.length), steps};
+  }
+  function rbSteps(lines){
+    let ls = lines;
+    if(ls.length === 1 && RB_NUM.test(ls[0])) ls = ls[0].split(/\s+(?=(?:\d{1,2}[.)]\s|[①-⑳]))/);
+    const numbered = ls.some(l => RB_NUM.test(l)), out = [], lead = [];
+    const first = ls.findIndex(l => RB_NUM.test(l));
+    if(first > 0 && /^2[.)]/.test(ls[first])) ls = ['1. ' + ls.slice(0, first).join('\n'), ...ls.slice(first)]; // 첫 순서에 번호를 빼먹은 경우
+    ls.forEach(l => {
+      if(rbIsRule(l)) return;
+      if(!out.length && !RB_NUM.test(l) && (numbered || /^[#\[<►▶※]/.test(l))) lead.push(rbBullet(l));
+      else if(numbered && !RB_NUM.test(l)) out[out.length-1] += '\n' + l;
+      else out.push(rbBullet(l.replace(RB_NUM, '')));
+    });
+    return {lead: lead.filter(l => !/^[#\[<\s]*(?:레시피|만드는\s*법|조리\s*방법)[\]>\s]*$/.test(l)), steps: out.filter(Boolean)};
+  }
+  function rbBase(r){ // 적힌 재료가 몇 인분 기준인지. 모르면 null(환산하지 않는다)
+    const m = String(r.portion||'').match(/(\d+)\s*(?:인분|명)/) || `${r.mainIngredients||''} ${r.seasoning||''}`.match(/(\d+)\s*(?:인분|명)\s*기준/);
+    return m && +m[1] > 0 ? +m[1] : null;
+  }
+  function rbNum(v){
+    return v.toLocaleString('ko-KR', {maximumFractionDigits: v >= 100 ? 0 : v >= 10 ? 1 : 2});
+  }
+  function rbScale(amt, f){
+    if(!amt) return amt;
+    // 말로 적힌 양도 숫자로 바꿔 함께 곱한다: 1큰술 반 → 1.5큰술, 1 1/2컵 → 1.5컵, 반 개 → 0.5개, 한 줌 → 1줌
+    amt = amt.replace(/(\d+)\s*([가-힣a-zA-Z]{1,4})\s*반$/, (a, n, u) => `${+n + .5}${u}`)
+      .replace(/(\d+)\s+(\d+)\/(\d+)/g, (a, n, p, q) => String(+n + p/q))
+      .replace(/^반\s*(?=[가-힣a-zA-Z])/, '0.5').replace(/^한\s*(?=[가-힣a-zA-Z])/, '1');
+    if(!/[\d½¼¾⅓⅔⅛]/.test(amt)) return amt;
+    return amt.replace(/\d+\s*(?:인분|명)\s*기준/g, '').replace(/\(\s*\)/g, '').trim()
+      .replace(/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\/\d+|\d+(?:\.\d+)?|[½¼¾⅓⅔⅛])(\s*)([a-zA-Z가-힣℃%]*)/g, (all, n, sp, unit) => {
+        if(/^(?:cm|mm|도|℃|분|초|%|등분|인분|번)/.test(unit)) return all;
+        let v = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125}[n];
+        if(v === undefined){ const p = n.replace(/,/g,'').split('/'); v = p.length > 1 ? p[0]/p[1] : +p[0]; }
+        v *= f;
+        const u = unit.toLowerCase();
+        if(v >= 1000 && u === 'g') return rbNum(Math.round(v/10)/100) + 'kg';
+        if(v >= 1000 && u === 'ml') return rbNum(Math.round(v/10)/100) + 'L';
+        return rbNum(v) + sp + unit;
+      });
+  }
+  function rbParse(r){
+    const own = rbLines(r.steps);
+    const main = rbIngredients(r.mainIngredients, !own.length), sea = rbIngredients(r.seasoning, !own.length);
+    const st = rbSteps(own.length ? own : [...main.steps, ...sea.steps]);
+    return {main: main.groups, seasoning: sea.groups, lead: st.lead, steps: st.steps,
+      tips: rbLines(r.tips), note: rbLines(r.note), base: rbBase(r)};
+  }
+  /* RB-PURE-END */
+
+  const rbOverlay = document.getElementById('rbModal'), rbBody = document.getElementById('rbBody');
+  let rbServings = 50, rbNavList = [], rbReturnFocus = null;
+  const rbIsQuick = r => /뚝딱레시피/.test(r.note || '');
+  function rbClose(){
+    if(!rbOverlay.classList.contains('active')) return;
+    rbOverlay.classList.remove('active');
+    rbBody.innerHTML = '';
+    if(rbReturnFocus && rbReturnFocus.isConnected) rbReturnFocus.focus({preventScroll:true});
+    rbReturnFocus = null;
+  }
+  function rbShow(){
+    if(!rbOverlay.classList.contains('active')) rbReturnFocus = document.activeElement;
+    rbOverlay.classList.add('active');
+    rbOverlay.querySelector('.rb-box').scrollTop = 0;
+    document.getElementById('rbCloseBtn').focus({preventScroll:true});
+  }
+  document.getElementById('rbCloseBtn').addEventListener('click', rbClose);
+  rbOverlay.addEventListener('click', e => { if(e.target === rbOverlay) rbClose(); });
+  document.addEventListener('keydown', e => {
+    if(!rbOverlay.classList.contains('active')) return;
+    if(e.key === 'Escape'){ e.stopPropagation(); rbClose(); }
+    else if((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
+      const b = document.getElementById(e.key === 'ArrowLeft' ? 'rbPrev' : 'rbNext'); if(b && !b.disabled) b.click();
+    }
+  }, true);
+
+  // 식단표의 메뉴 이름으로 레시피 찾기. 같은 이름이 여럿이면 매장 레시피를 먼저 보여준다.
+  function findRecipesByDish(name){
+    const k = normWs(name); if(!k) return [];
+    return DATA.recipes.filter(r => normWs(r.name) === k).sort((a,b) => rbIsQuick(a) - rbIsQuick(b));
+  }
+  function openDishRecipe(name){
+    const hit = findRecipesByDish(name);
+    if(hit.length) openRecipeModal(hit[0], []);
+  }
+
+  const rbRich = s => escapeHtml(s).replace(/https?:\/\/[^\s<"]+/g, u => `<a href="${u.replace(/"/g,'&quot;')}" target="_blank" rel="noopener">${u}</a>`);
+  // 재료 하나에만 다른 기준이 적힌 경우(예: 30인분 레시피 속 '100인분 기준')는 그 기준으로 환산하고 표시도 남긴다
+  const rbItemBase = (a, base) => { const m = a.match(/(\d+)\s*(?:인분|명)\s*기준/); return m && +m[1] > 0 ? +m[1] : base; };
+  const rbOwnAmt = (a, base) => rbItemBase(a, base) === base ? (a.replace(/\s*\(\s*\d+\s*(?:인분|명)\s*기준\s*\)/, '') || a) : a;
+  // 양이 안 적힌 재료(소금, 참기름, 깨…)는 한 줄에 모아 적는다
+  function rbRows(items){
+    const bare = items.filter(it => !it.amt).map(it => it.name);
+    return [...items.filter(it => it.amt), ...(bare.length ? [{name: bare.join(', '), amt: ''}] : [])];
+  }
+  function rbGroupsHtml(groups, base){
+    const cols = base ? 3 : 2;
+    return groups.map(g => (g.title ? `<tr class="rb-gt"><th colspan="${cols}" scope="colgroup">${escapeHtml(g.title)}</th></tr>` : '') +
+      rbRows(g.items).map(it => it.amt
+        ? `<tr><td>${escapeHtml(it.name)}</td><td class="rb-amt">${escapeHtml(base ? rbOwnAmt(it.amt, base) : it.amt)}</td>${base ? `<td class="rb-amt rb-scaled">${escapeHtml(rbScale(it.amt, rbServings / rbItemBase(it.amt, base)))}</td>` : ''}</tr>`
+        : `<tr><td colspan="${cols}">${escapeHtml(it.name)}</td></tr>`).join('') +
+      g.memo.map(m => `<tr class="rb-memo"><td colspan="${cols}">${escapeHtml(m)}</td></tr>`).join('')).join('');
+  }
+  function rbIngredientsHtml(p){
+    const cols = p.base ? 3 : 2;
+    const part = (title, groups) => groups.length ? `<tr class="rb-part"><th colspan="${cols}" scope="colgroup">${title}</th></tr>${rbGroupsHtml(groups, p.base)}` : '';
+    const body = part('주재료', p.main) + part('양념 · 부재료', p.seasoning);
+    if(!body) return '<p class="rb-empty">적힌 재료가 없습니다.</p>';
+    return `<table class="rb-table"><thead><tr><th scope="col">재료</th><th scope="col">${p.base ? `${p.base}인분` : '분량'}</th>${p.base ? `<th scope="col">${rbNum(rbServings)}인분</th>` : ''}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  // 레시피북 한 쪽처럼 보여주는 팝업. list를 주면 그 순서로 이전·다음 레시피를 넘겨 본다.
+  function openRecipeModal(r, list){
+    if(list) rbNavList = list;
+    const p = rbParse(r), at = rbNavList.indexOf(r);
+    const same = findRecipesByDish(r.name).filter(x => x !== r);
     costCalcState = { rows: guessIngredientRows(r.mainIngredients), servings: parsePortionServings(r.portion) };
-    els.modalBody.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-        <h3 style="margin:0;">${escapeHtml(r.name)}</h3>
-        <button class="load-btn" id="recipeEditBtn" style="flex-shrink:0;">✏️ 수정</button>
+    const portion = String(r.portion||'-') === '-' ? '' : (/인분|명|1인/.test(r.portion) ? r.portion : `1인 ${r.portion}`);
+    const editable = !els.recipeModal.classList.contains('active'); // 식단 수정 창 위에 떠 있을 땐 그 창의 입력을 지우지 않도록 수정 버튼을 뺀다
+    rbBody.innerHTML = `
+      <div class="rb-head">
+        <div class="rb-kicker">${escapeHtml(r.category)}${portion ? ` · ${escapeHtml(portion)}` : ''}</div>
+        <h3 id="rbTitle">${escapeHtml(r.name)}</h3>
       </div>
-      <div class="modal-cat">${escapeHtml(r.category)} · 1인분량 ${escapeHtml(String(r.portion))}</div>
-      <div class="modal-field"><div class="mf-label">주재료</div><div class="mf-value">${escapeHtml(String(r.mainIngredients))}</div></div>
-      <div class="modal-field"><div class="mf-label">양념 및 부재료</div><div class="mf-value">${escapeHtml(String(r.seasoning))}</div></div>
-      <div class="modal-field"><div class="mf-label">조리 순서</div><div class="mf-value">${escapeHtml(String(r.steps))}</div></div>
-      <div class="modal-field"><div class="mf-label">조리/위생 팁</div><div class="mf-value">${escapeHtml(String(r.tips))}</div></div>
-      ${r.note && r.note !== '-' ? `<div class="modal-field"><div class="mf-label">비고</div><div class="mf-value">${escapeHtml(String(r.note))}</div></div>` : ''}
-      <div id="costCalcContainer">${buildCostCalcHTML()}</div>
-    `;
-    els.recipeModal.classList.add('active');
+      <div class="rb-page">
+        <section class="rb-col">
+          <div class="rb-sec"><h4>재료</h4>${p.base ? `<label class="rb-serv"><input type="number" id="rbServings" min="1" step="1" inputmode="numeric" value="${rbServings}"> 인분으로 보기</label>` : ''}</div>
+          <div id="rbIngWrap">${rbIngredientsHtml(p)}</div>
+          ${p.base ? '<p class="rb-hint">단순히 곱한 양입니다. 양념은 조금 덜 넣고 간을 보며 맞추세요.</p>' : ''}
+        </section>
+        <section class="rb-col">
+          <div class="rb-sec"><h4>만드는 법</h4></div>
+          ${p.lead.length ? `<p class="rb-lead">${p.lead.map(rbRich).join('<br>')}</p>` : ''}
+          ${p.steps.length ? `<ol class="rb-steps">${p.steps.map(s => `<li><span>${rbRich(s)}</span></li>`).join('')}</ol>` : '<p class="rb-empty">조리 순서가 아직 없습니다.</p>'}
+        </section>
+      </div>
+      ${p.tips.length ? `<div class="rb-point"><b>POINT</b><div>${p.tips.map(t => `<p>${rbRich(t)}</p>`).join('')}</div></div>` : ''}
+      ${p.note.length ? `<p class="rb-note">${p.note.map(escapeHtml).join('<br>')}</p>` : ''}
+      ${same.length ? `<div class="rb-same"><span>같은 이름의 레시피</span>${same.map((x,i) => `<button type="button" class="load-btn secondary" data-same="${i}">${escapeHtml(x.category)}</button>`).join('')}</div>` : ''}
+      <details class="rb-cost"><summary>원가 계산기</summary><div id="costCalcContainer">${buildCostCalcHTML()}</div></details>
+      <div class="rb-foot">
+        ${at > -1 && rbNavList.length > 1 ? `<button type="button" class="load-btn secondary" id="rbPrev" ${at === 0 ? 'disabled' : ''}>‹ 이전</button><button type="button" class="load-btn secondary" id="rbNext" ${at === rbNavList.length-1 ? 'disabled' : ''}>다음 ›</button>` : ''}
+        ${editable ? '<button type="button" class="load-btn" id="recipeEditBtn">수정</button>' : ''}
+      </div>`;
+    rbShow();
     bindCostCalcEvents();
+    const sv = document.getElementById('rbServings');
+    if(sv) sv.addEventListener('input', () => {
+      const n = Math.floor(+sv.value); if(!(n > 0)) return;
+      rbServings = n;
+      document.getElementById('rbIngWrap').innerHTML = rbIngredientsHtml(p);
+    });
+    rbBody.querySelectorAll('[data-same]').forEach(b => b.addEventListener('click', () => openRecipeModal(same[+b.dataset.same])));
+    const go = (id, d) => { const b = document.getElementById(id); if(b) b.addEventListener('click', () => openRecipeModal(rbNavList[at+d])); };
+    go('rbPrev', -1); go('rbNext', 1);
     const editBtn = document.getElementById('recipeEditBtn');
-    if(editBtn) editBtn.addEventListener('click', ()=> openRecipeEditForm(r));
+    if(editBtn) editBtn.addEventListener('click', () => { rbClose(); openRecipeEditForm(r); });
   }
   els.modalCloseBtn.addEventListener('click', ()=> els.recipeModal.classList.remove('active'));
   els.recipeModal.addEventListener('click', (e)=>{ if(e.target === els.recipeModal) els.recipeModal.classList.remove('active'); });
@@ -3121,8 +3420,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return `<div class="modal-field"><div class="mf-label">${label}</div><input type="text" class="day-edit-input" id="${id}" value="${escapeAttrVal(val)}" placeholder="${opts.placeholder||''}"></div>`;
   }
 
-  function openRecipeEditForm(existing){
-    const r = existing || {};
+  function openRecipeEditForm(existing, preset){
+    const r = existing || preset || {};
     const isNew = !existing;
     els.modalBody.innerHTML = `
       <h3>${isNew ? '새 레시피 추가' : '레시피 수정 — ' + escapeHtml(r.name)}</h3>
@@ -3755,8 +4054,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const dateObj = new Date(y, m-1, d);
     const label = td.dataset.col, group = td.dataset.group, old = td.dataset.val || '';
     td.classList.add('editing');
-    td.innerHTML = `<input type="text" class="cal-cell-input" value="${escapeAttrVal(old)}" placeholder="메뉴 입력"><div class="mf-warn"></div>`;
-    const inp = td.querySelector('input'), warn = td.querySelector('.mf-warn');
+    td.innerHTML = `<input type="text" class="cal-cell-input" value="${escapeAttrVal(old)}" placeholder="메뉴 입력"><div class="mf-warn"></div>${findRecipesByDish(old).length ? '<button type="button" class="rb-mini">레시피 보기</button>' : ''}`;
+    const inp = td.querySelector('input'), warn = td.querySelector('.mf-warn'), rbBtn = td.querySelector('.rb-mini');
+    if(rbBtn){
+      rbBtn.addEventListener('mousedown', e => e.preventDefault()); // 누르는 순간 칸이 닫혀 버튼이 사라지지 않게
+      rbBtn.addEventListener('click', e => { e.stopPropagation(); openDishRecipe(old); });
+    }
     const occ = calBuildOccurrences(sheet, dateObj);
     const showWarn = () => {
       const v = inp.value.trim();
@@ -3879,9 +4182,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const pastN = upcoming.length ? rows.length - upcoming.length : 0; // 다 지난 식단표면 처음부터 전부 보여준다
     const shown = (pastN && !calListShowPast) ? upcoming : rows;
     const occ = calBuildOccurrences(sheet);
+    const dishLink = v => findRecipesByDish(v).length ? `<button type="button" class="dish-link" data-dish="${escapeAttrVal(v)}">${escapeHtml(v)}</button>` : escapeHtml(v);
     const ORDER = ['메인요리','국/찌개','반찬','김치','샐러드','밥','기타'];
     const LABEL = {'메인요리':'메인', '국/찌개':'국', '반찬':'반찬', '김치':'김치', '샐러드':'샐러드', '밥':'밥', '기타':'기타'};
     let h = pastN ? `<button type="button" class="load-btn secondary cal-list-past" id="calListPastBtn">${calListShowPast ? '지난 날짜 접기' : `지난 날짜 ${pastN}일 보기`}</button>` : '';
+    if(shown.length && DATA.recipes.length) h += '<p class="cal-list-hint">밑줄 친 메뉴를 누르면 레시피가 열립니다. 다른 곳을 누르면 식단을 수정합니다.</p>';
     h += shown.map(r => {
       const byG = {};
       r.items.forEach(it => {
@@ -3898,8 +4203,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       const dow = r.dateObj.getDay(), isToday = sameDay(r.dateObj, today);
       const lines = ORDER.filter(g => byG[g]).map(g => g === '메인요리'
-        ? `<div class="cdy-main">${byG[g].map(escapeHtml).join(' · ')}</div>`
-        : `<div class="cdy-row"><b>${LABEL[g]}</b>${byG[g].map(escapeHtml).join(' · ')}</div>`).join('');
+        ? `<div class="cdy-main">${byG[g].map(dishLink).join(' · ')}</div>`
+        : `<div class="cdy-row"><b>${LABEL[g]}</b>${byG[g].map(dishLink).join(' · ')}</div>`).join('');
       return `<div class="cal-day ${isToday ? 'today' : ''} ${r.dateObj < today ? 'past' : ''}" data-date="${toInputDate(r.dateObj)}">
         <div class="cdy-head"><span class="${dow === 0 || dow === 6 ? 'we' : ''}">${calMD(r.dateObj)}</span>${isToday ? '<span class="cdy-tag">오늘</span>' : ''}${rep}</div>
         ${lines}
@@ -3908,6 +4213,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     wrap.innerHTML = h || '<p style="color:var(--muted); padding:20px 0; text-align:center;">이 식단표엔 아직 메뉴가 없습니다.</p>';
     const pastBtn = document.getElementById('calListPastBtn');
     if(pastBtn) pastBtn.addEventListener('click', () => { calListShowPast = !calListShowPast; drawCalList(sheetIdx); });
+    wrap.querySelectorAll('.dish-link').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openDishRecipe(b.dataset.dish); }));
     wrap.querySelectorAll('.cal-day').forEach(el => el.addEventListener('click', () => {
       const [y,m,d] = el.dataset.date.split('-').map(Number);
       openDayEditor(sheetIdx, new Date(y, m-1, d));
@@ -4010,7 +4316,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const existingItem = existingRow ? existingRow.items.find(it => it.label === label) : null;
       const val = existingItem ? String(existingItem.value) : '';
       return `<div class="modal-field">
-        <div class="mf-label">${escapeHtml(label)}</div>
+        <div class="mf-label">${escapeHtml(label)}<button type="button" class="rb-mini" data-rb="${c.idx}" hidden>레시피 보기</button></div>
         <input type="text" class="day-edit-input" data-colidx="${c.idx}" data-group="${escapeAttrVal(c.group||'')}" value="${escapeAttrVal(val)}" placeholder="메뉴 입력">
         <div class="mf-warn" data-warn="${c.idx}"></div>
       </div>`;
@@ -4038,8 +4344,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       box.textContent = near.length ? `⚠ ${near.map(o=>calMD(o.date)).join(', ')}에도 나와요 (±${calRepN}일 이내)` : '';
     }
     els.modalBody.querySelectorAll('.day-edit-input').forEach(inp => {
-      updateRepeatWarn(inp);
-      inp.addEventListener('input', () => updateRepeatWarn(inp));
+      const rb = els.modalBody.querySelector(`[data-rb="${inp.dataset.colidx}"]`);
+      const sync = () => { updateRepeatWarn(inp); rb.hidden = !findRecipesByDish(inp.value).length; };
+      sync();
+      inp.addEventListener('input', sync);
+      rb.addEventListener('click', () => openDishRecipe(inp.value));
     });
 
     document.getElementById('dayEditSaveBtn').addEventListener('click', async () => {
@@ -6273,6 +6582,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }).filter(x=>x.name);
       DATA.recipeCategories = Array.from(new Set(DATA.recipes.map(r=>r.category))).sort();
       renderRecipeLibrary();
+      if(calViewMode === 'list' && DATA.calendarSheets.length) drawCalendar(currentCalSheetIdx);
       renderKPI(); // 총 레시피 수·분류 수·카테고리 차트가 레시피에 의존
     }, (err)=>{
       toast('레시피 실시간 연동 오류: ' + (err.message || err.code || ''), true);
