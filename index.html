@@ -1579,6 +1579,7 @@
       <div class="rb-source" id="recipeSource">
         <button type="button" data-src="all">전체<span></span></button>
         <button type="button" data-src="store">매장 레시피<span></span></button>
+        <button type="button" data-src="sedo">세도초 도시락<span></span></button>
         <button type="button" data-src="quick">뚝딱레시피<span></span></button>
       </div>
       <div class="rb-book" id="recipeList"></div>
@@ -3060,33 +3061,33 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 
   // 레시피북 차례처럼 분류별로 묶어 보여준다. 매장 레시피가 먼저, 뚝딱레시피 모음이 뒤.
-  const RB_CAT_ORDER = ['메인','구이','볶음','볶','조림','튀김','반찬(튀김)','보쌈','쌈/찜류','국','찌개','나물','무침','반찬','밑반찬','전','김치','짠지','소스/양념장','양념장'];
+  const RB_CAT_ORDER = ['밥','메인','구이','볶음','볶','조림','튀김','반찬(튀김)','보쌈','쌈/찜류','국','찌개','부침·계란','나물·무침','조림·볶음','샐러드·과일','나물','무침','반찬','밑반찬','전','김치','짠지','소스/양념장','양념장'];
   let rbSource = 'all';
   function drawRecipeCards(){
     const q = normWs(els.recipeSearch.value).toLowerCase();
     const cat = els.recipeCatFilter.value;
     const hit = DATA.recipes.filter(r => (!cat || r.category === cat) &&
       (!q || normWs(r.name).toLowerCase().includes(q) || normWs(r.mainIngredients).toLowerCase().includes(q)));
-    const counts = {all: hit.length, quick: hit.filter(rbIsQuick).length};
-    counts.store = counts.all - counts.quick;
+    const counts = {all: hit.length, store: 0, sedo: 0, quick: 0};
+    hit.forEach(r => counts[rbSrcOf(r)]++);
     document.querySelectorAll('#recipeSource [data-src]').forEach(b => {
       b.classList.toggle('active', b.dataset.src === rbSource);
       b.setAttribute('aria-pressed', b.dataset.src === rbSource);
       b.querySelector('span').textContent = counts[b.dataset.src];
     });
     const secs = new Map();
-    hit.filter(r => rbSource === 'all' || rbIsQuick(r) === (rbSource === 'quick')).forEach(r => {
-      const k = (rbIsQuick(r) ? 'q|' : 's|') + r.category;
-      if(!secs.has(k)) secs.set(k, {cat: r.category, quick: rbIsQuick(r), list: []});
+    hit.filter(r => rbSource === 'all' || rbSrcOf(r) === rbSource).forEach(r => {
+      const src = rbSrcOf(r), k = src + '|' + r.category;
+      if(!secs.has(k)) secs.set(k, {cat: r.category, src, list: []});
       secs.get(k).list.push(r);
     });
-    const rank = s => (s.quick ? 1000 : 0) + (RB_CAT_ORDER.includes(s.cat) ? RB_CAT_ORDER.indexOf(s.cat) : 500);
+    const rank = s => RB_SRC_ORDER.indexOf(s.src) * 1000 + (RB_CAT_ORDER.includes(s.cat) ? RB_CAT_ORDER.indexOf(s.cat) : 500);
     const ordered = [...secs.values()].sort((a,b) => rank(a) - rank(b) || a.cat.localeCompare(b.cat, 'ko'));
     ordered.forEach(s => s.list.sort((a,b) => a.name.localeCompare(b.name, 'ko')));
     const flat = ordered.flatMap(s => s.list);
     let n = 0;
     els.recipeList.innerHTML = ordered.map(s => `<section class="rb-chapter">
-        <h3>${escapeHtml(s.cat)}<small>${s.list.length}</small></h3>
+        <h3>${s.src === 'sedo' && rbSource !== 'sedo' ? '세도초 · ' : ''}${escapeHtml(s.cat)}<small>${s.list.length}</small></h3>
         <div class="rb-index">${s.list.map(r => `<button type="button" class="rb-row" data-i="${n++}"><span class="rb-name">${escapeHtml(r.name)}</span><i></i><span class="rb-por">${escapeHtml(String(r.portion) === '-' ? '' : String(r.portion).split('(')[0].trim())}</span></button>`).join('')}</div>
       </section>`).join('') || '<p class="rb-empty">찾는 레시피가 없습니다. 검색어나 분류를 바꿔 보세요.</p>';
     els.recipeList.querySelectorAll('.rb-row').forEach(b => b.addEventListener('click', () => openRecipeModal(flat[+b.dataset.i], flat)));
@@ -3302,6 +3303,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const rbOverlay = document.getElementById('rbModal'), rbBody = document.getElementById('rbBody');
   let rbServings = 50, rbNavList = [], rbReturnFocus = null;
   const rbIsQuick = r => /뚝딱레시피/.test(r.note || '');
+  // 레시피가 속한 섹션: 매장 → 세도초 도시락 → 뚝딱레시피 순서로 보여준다
+  const RB_SRC_ORDER = ['store', 'sedo', 'quick'];
+  const rbSrcOf = r => r.section === '세도초' ? 'sedo' : rbIsQuick(r) ? 'quick' : 'store';
   function rbClose(){
     if(!rbOverlay.classList.contains('active')) return;
     rbOverlay.classList.remove('active');
@@ -3328,7 +3332,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   // 식단표의 메뉴 이름으로 레시피 찾기. 같은 이름이 여럿이면 매장 레시피를 먼저 보여준다.
   function findRecipesByDish(name){
     const k = normWs(name); if(!k) return [];
-    return DATA.recipes.filter(r => normWs(r.name) === k).sort((a,b) => rbIsQuick(a) - rbIsQuick(b));
+    return DATA.recipes.filter(r => normWs(r.name) === k).sort((a,b) => RB_SRC_ORDER.indexOf(rbSrcOf(a)) - RB_SRC_ORDER.indexOf(rbSrcOf(b)));
   }
   function openDishRecipe(name){
     const hit = findRecipesByDish(name);
@@ -3387,7 +3391,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
       ${p.tips.length ? `<div class="rb-point"><b>POINT</b><div>${p.tips.map(t => `<p>${rbRich(t)}</p>`).join('')}</div></div>` : ''}
       ${p.note.length ? `<p class="rb-note">${p.note.map(escapeHtml).join('<br>')}</p>` : ''}
-      ${same.length ? `<div class="rb-same"><span>같은 이름의 레시피</span>${same.map((x,i) => `<button type="button" class="load-btn secondary" data-same="${i}">${escapeHtml(x.category)}</button>`).join('')}</div>` : ''}
+      ${same.length ? `<div class="rb-same"><span>같은 이름의 레시피</span>${same.map((x,i) => `<button type="button" class="load-btn secondary" data-same="${i}">${rbSrcOf(x) === 'sedo' ? '세도초 · ' : ''}${escapeHtml(x.category)}</button>`).join('')}</div>` : ''}
       <details class="rb-cost"><summary>원가 계산기</summary><div id="costCalcContainer">${buildCostCalcHTML()}</div></details>
       <div class="rb-foot">
         ${at > -1 && rbNavList.length > 1 ? `<button type="button" class="load-btn secondary" id="rbPrev" ${at === 0 ? 'disabled' : ''}>‹ 이전</button><button type="button" class="load-btn secondary" id="rbNext" ${at === rbNavList.length-1 ? 'disabled' : ''}>다음 ›</button>` : ''}
@@ -6577,7 +6581,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const v = d.data();
         return {
           rowNum: d.id, name: v.name||'', category: v.category||'미분류', portion: v.portion||'-',
-          mainIngredients: v.mainIngredients||'-', seasoning: v.seasoning||'-', steps: v.steps||'-', tips: v.tips||'-', note: v.note||'-',
+          mainIngredients: v.mainIngredients||'-', seasoning: v.seasoning||'-', steps: v.steps||'-', tips: v.tips||'-', note: v.note||'-', section: v.section||'',
         };
       }).filter(x=>x.name);
       DATA.recipeCategories = Array.from(new Set(DATA.recipes.map(r=>r.category))).sort();
